@@ -1,0 +1,12 @@
+{
+  "name": "daily-stock-terminal",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.0",
+    "rss-parser": "^3.13.0"
+  }
+}

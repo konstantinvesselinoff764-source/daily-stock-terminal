@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Daily Stock Terminal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  body {
+    background: #0b0e14;
+    color: #e6e6e6;
+    font-family: -apple-system, Segoe UI, Roboto, sans-serif;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  .meta { color: #888; font-size: 0.85rem; margin-bottom: 24px; }
+  h2 { font-size: 1rem; color: #9ec5ff; margin-top: 32px; }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 8px; line-height: 1.4; }
+  .card {
+    background: #161b26;
+    border: 1px solid #262c3a;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .ticker { font-weight: 700; color: #7ee787; }
+  .risk { color: #f2a65a; font-size: 0.9rem; }
+  .disclaimer {
+    margin-top: 40px;
+    font-size: 0.75rem;
+    color: #666;
+    border-top: 1px solid #262c3a;
+    padding-top: 12px;
+  }
+</style>
+</head>
+<body>
+  <h1>📈 Daily Stock Terminal</h1>
+  <div class="meta" id="meta">Loading latest update...</div>
+
+  <h2>Today's Key Stories</h2>
+  <ul id="summary"></ul>
+
+  <h2>Stocks Worth Watching</h2>
+  <div id="watchlist"></div>
+
+  <div class="disclaimer">
+    This page is generated automatically and reflects patterns in news headlines only.
+    It is not financial advice. Always do your own research before making investment decisions.
+  </div>
+
+  <script>
+    fetch("./data/latest.json")
+      .then((r) => r.json())
+      .then((data) => {
+        document.getElementById("meta").textContent =
+          `Date: ${data.date} • Generated: ${new Date(data.generated_at).toLocaleString()}`;
+
+        const summaryEl = document.getElementById("summary");
+        (data.summary || []).forEach((point) => {
+          const li = document.createElement("li");
+          li.textContent = point;
+          summaryEl.appendChild(li);
+        });
+
+        const watchlistEl = document.getElementById("watchlist");
+        (data.watchlist || []).forEach((stock) => {
+          const div = document.createElement("div");
+          div.className = "card";
+          div.innerHTML = `
+            <div class="ticker">${stock.ticker}</div>
+            <div>${stock.reason}</div>
+            <div class="risk">Risk: ${stock.risk}</div>
+          `;
+          watchlistEl.appendChild(div);
+        });
+      })
+      .catch(() => {
+        document.getElementById("meta").textContent =
+          "No data yet — the daily robot hasn't run for the first time.";
+      });
+  </script>
+</body>
+</html>
